@@ -1,0 +1,40 @@
+# GBL on MAMS (Paper Section IV-J, Tables IV-V)
+family: gbl
+model_name: griffin_lcf_bert
+dataset: mams
+pretrained_bert_name: bert-base-uncased
+
+# Architecture (Section IV-J)
+bert_dim: 768
+lru_width: 768
+window_size: 4
+max_seq_len: 85
+polarities_dim: 3
+local_context_focus: cdw
+SRD: 3
+dropout: 0.3                  # Local dataset preset
+
+# Optimization (Section IV-J)
+epochs: 15
+batch_size: 16
+eval_batch_size: 32
+optimizer: adam
+lr: 2.0e-5
+extra_lr: 3.0e-4              # Local default for non-BERT modules
+l2reg: 1.0e-5
+warmup_ratio: 0.0
+initializer: xavier_uniform_
+
+# Controlled dev-selection protocol (official MAMS validation split)
+seeds: [1000, 1001, 1002, 1003, 1004]
+selection:
+  metric: macro_f1
+  tie_rule: keep_first
+  use_official_val: true
+
+data:
+  train: datasets/MAMS/train.json
+  val: datasets/MAMS/val.json
+  test: datasets/MAMS/test.json
+
+output_dir: outputs/gbl_mams

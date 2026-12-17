@@ -1,0 +1,41 @@
+# GBL on Restaurant14 (Paper Section IV-J, Tables IV-V)
+family: gbl
+model_name: griffin_lcf_bert  # Swap to any ablation/replacement key in GBL.MODEL_CLASSES
+dataset: restaurant14
+pretrained_bert_name: bert-base-uncased
+
+# Architecture (Section IV-J)
+bert_dim: 768
+lru_width: 768
+window_size: 4
+max_seq_len: 85
+polarities_dim: 3
+local_context_focus: cdm
+SRD: 3
+dropout: 0.1                  # Local default
+
+# Optimization (Section IV-J)
+epochs: 15
+batch_size: 16
+eval_batch_size: 32
+optimizer: adam
+lr: 2.0e-5                    # BERT backbone LR
+extra_lr: 3.0e-4              # Local default for non-BERT modules
+l2reg: 1.0e-5
+warmup_ratio: 0.0             # Local default
+initializer: xavier_uniform_  # Local default
+
+# Controlled dev-selection protocol (Section IV-J)
+seeds: [1000, 1001, 1002, 1003, 1004]
+selection:
+  metric: macro_f1
+  tie_rule: keep_first
+  val_ratio: 0.10
+  split_seed: 2026
+  split_manifest: splits/restaurant_dev0p1_splitseed2026_grouped.json
+
+data:
+  train: datasets/semeval14/Restaurants_Train.xml.seg
+  test: datasets/semeval14/Restaurants_Test_Gold.xml.seg
+
+output_dir: outputs/gbl_restaurant14

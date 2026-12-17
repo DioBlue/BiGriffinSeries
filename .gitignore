@@ -1,0 +1,19 @@
+__pycache__/
+*.py[cod]
+*.so
+.pytest_cache/
+.DS_Store
+Thumbs.db
+
+# Checkpoints, caches, logs, and outputs
+*.pt
+*.pth
+*.bin
+*.safetensors
+cache/
+outputs/
+logs/
+
+# Raw benchmark data and pretrained embeddings (place locally under datasets/)
+datasets/
+bert_base_uncased/

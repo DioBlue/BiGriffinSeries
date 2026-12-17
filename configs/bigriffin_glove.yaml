@@ -1,0 +1,57 @@
+# Standalone BiGriffin under GloVe 300d (Paper Section IV-J, Table II)
+family: bigriffin
+backbone: glove
+glove_path: datasets/glove/glove.840B.300d.txt
+glove_dim: 300
+glove_cache_dir: cache
+freeze_backbone: true     # Local default (frozen GloVe embeddings)
+
+# Encoder architecture (Section IV-J)
+encoder: bigriffin        # Choices: bigriffin, cnn, bilstm, bigru, local_attn, local_transformer, mamba, retnet, rwkv8, or internal ablations
+hidden_size: 300
+lru_width: 300
+window_size: 5
+num_heads: 8              # Auto-adjusted to 6 heads (head_dim=50) for d=300
+dropout: 0.1              # Local default
+classifier_hidden_dim: 128 # Local default
+max_length: 128           # Local default
+
+# Optimization (Section IV-J)
+epochs: 15
+batch_size: 16
+eval_batch_size: 32
+optimizer: adam
+learning_rate: 1.0e-3
+weight_decay: 0.01        # Local default
+gradient_clip: 1.0        # Local default
+
+# Evaluation protocol (leakage-free dev selection)
+seeds: [1000, 1001, 1002, 1003, 1004]
+selection:
+  metric: macro_f1
+  tie_rule: keep_first
+  val_ratio: 0.10
+  split_seed: 2026
+
+# Default dataset (override with --dataset restaurant14|laptop|twitter|mams)
+dataset: restaurant14
+output_dir: outputs/bigriffin_glove
+
+datasets:
+  restaurant14:
+    train: datasets/semeval14/Restaurants_Train.xml.seg
+    test: datasets/semeval14/Restaurants_Test_Gold.xml.seg
+    split_manifest: splits/restaurant_dev0p1_splitseed2026_grouped.json
+  laptop:
+    train: datasets/semeval14/Laptops_Train.xml.seg
+    test: datasets/semeval14/Laptops_Test_Gold.xml.seg
+    split_manifest: splits/laptop_dev0p1_splitseed2026_grouped.json
+  twitter:
+    train: datasets/acl-14-short-data/train.raw
+    test: datasets/acl-14-short-data/test.raw
+    split_manifest: splits/twitter_dev0p1_splitseed2026_grouped.json
+  mams:
+    train: datasets/MAMS/train.json
+    val: datasets/MAMS/val.json
+    test: datasets/MAMS/test.json
+    use_official_val: true
